@@ -25,6 +25,8 @@ test('ambiguities and out-of-contract syntax fail before solving', () => {
 });
 
 test('range search is inclusive, finite and preserves gaps', () => {
+  assert.throws(() => search('97','1e2','50 50'), e => e.field === 'to');
+  assert.throws(() => search('097','100','50 50'), e => e.field === 'from');
   assert.throws(() => search('10','9','50 50'), InputError);
   assert.throws(() => search('1','5001','50 50'), InputError);
   assert.throws(() => search('1','9','50,50'), InputError);

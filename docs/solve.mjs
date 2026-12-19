@@ -13,9 +13,9 @@ export class InputError extends Error {
   }
 }
 
-function count(text) {
+function count(text, field = 'total') {
   if (typeof text !== 'string' || text.length > 30 || !/^[1-9][0-9]*$/.test(text)) {
-    throw new InputError('total', 'Enter a positive whole number of up to 30 digits. Omit spaces, separators and leading zeros.');
+    throw new InputError(field, 'Enter a positive whole number of up to 30 digits. Omit spaces, separators and leading zeros.');
   }
   return BigInt(text);
 }
@@ -110,9 +110,9 @@ export function solve(total, percentages) {
 }
 
 export function search(from, to, percentages) {
-  const start = count(from), end = count(to);
+  const start = count(from, 'from'), end = count(to, 'to');
   if (start > end || end - start >= BigInt(SEARCH_LIMIT)) {
-    throw new InputError('total', 'Use an ascending range of up to 5,000 totals, counting both ends.');
+    throw new InputError('range', 'Use an ascending range of up to 5,000 totals, counting both ends.');
   }
   const shares = readShares(percentages);
   const matches = [];

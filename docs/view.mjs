@@ -178,7 +178,7 @@ function run(scroll = true) {
     else draw(solve($('total').value,shares));
   } catch (error) {
     if (!(error instanceof InputError)) throw error;
-    const fields = error.field === 'shares' ? ['shares'] : multi ? ['from','to'] : ['total'];
+    const fields = error.field === 'range' ? ['from','to'] : [error.field];
     for (const key of fields) $(key).setAttribute('aria-invalid','true');
     $('error').textContent = error.message;
     $('error').hidden = false;
