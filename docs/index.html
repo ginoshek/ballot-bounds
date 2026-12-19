@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Reconstruct the possible vote counts behind rounded percentages. Check a total, find possible winners or search a range of poll sizes.">
+  <title>Ballot Bounds — a field guide to rounded polls</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./view.mjs"></script>
+</head>
+<body>
+<header class="rule wrap">
+  <a href="./" class="brand"><svg viewBox="0 0 46 46" width="42" height="42" aria-hidden="true"><path fill="#11372e" d="M2 2h42v42H2z"/><path stroke="#edff8d" stroke-width="3.5" d="M12 11v24m7-24v24m7-24v24m7-24v24M7 32 39 14"/></svg>Ballot Bounds</a>
+  <nav><a href="#method">The math</a><a href="https://github.com/ginoshek/ballot-bounds" rel="noreferrer">Source ↗</a></nav>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <p class="mono">A field guide to rounded polls</p>
+    <h1>Who could have won?</h1>
+    <p>See which vote counts fit a published poll. A missing decimal can hide a lead.</p>
+  </div>
+  <div class="grid">
+    <section class="inputs" aria-label="Poll details">
+      <form id="form" novalidate>
+        <div class="heading"><h2>Published poll</h2><span class="local">On this device</span></div>
+        <label for="shares">Percentages</label>
+        <textarea id="shares" rows="2" spellcheck="false" autocomplete="off" aria-describedby="share-note">33.3 33.4 33</textarea>
+        <small id="share-note">Use spaces between shares. Keep trailing zeros. Each figure rounds to its last digit.</small>
+        <fieldset>
+          <legend>Number of votes</legend>
+          <div class="picker">
+            <label><input name="mode" type="radio" value="one" checked>Exact total</label>
+            <label><input name="mode" type="radio" value="range">Search a range</label>
+          </div>
+          <div id="single">
+            <label for="total" class="sr">Total votes</label>
+            <input id="total" inputmode="numeric" value="10000" autocomplete="off">
+          </div>
+          <div id="both" hidden>
+            <div class="pair">
+              <label>From<input id="from" inputmode="numeric" value="97" autocomplete="off"></label>
+              <label>To<input id="to" inputmode="numeric" value="103" autocomplete="off"></label>
+            </div>
+            <small>Up to 5,000 consecutive totals, including both ends.</small>
+          </div>
+        </fieldset>
+        <button id="check" type="submit">Check the numbers <span aria-hidden="true">→</span></button>
+        <p id="error" role="alert" hidden></p>
+      </form>
+      <div class="samples">
+        <h3>Try a case</h3>
+        <div id="cases">
+          <button type="button" data-id="shift">Hidden winner</button>
+          <button type="button" data-id="short">One vote short</button>
+          <button type="button" data-id="over">101% total</button>
+          <button type="button" data-id="seek">Find poll sizes</button>
+        </div>
+      </div>
+    </section>
+    <section class="paper" aria-label="Results" tabindex="-1" id="results">
+      <p id="status" class="sr" role="status"></p>
+      <noscript>Enable JavaScript to compute the vote bounds in your browser.</noscript>
+      <div id="range" hidden></div>
+      <div id="report"></div>
+    </section>
+  </div>
+  <section class="math" id="method">
+    <h2>How it works</h2>
+    <div>
+      <p><strong>Every vote counts once.</strong> All options must be listed. Each voter chooses one, every percentage uses the same total, and each is rounded independently with exact halves going up. This model excludes weights, hidden categories, truncation and percentages adjusted to add to 100.</p>
+      <details>
+        <summary>Why can a poll add up to 101%?</summary>
+        <p>One vote out of eight gives 12.5%. The other seven give 87.5%. Rounded to whole percentages, both go up. That makes 13% and 88%. A sum check alone would reject this valid result.</p>
+      </details>
+      <details>
+        <summary>How do we get exact limits?</summary>
+        <p>A printed 33% means at least 32.5% and strictly less than 33.5%. A printed 33.0% instead spans 32.95% up to, but excluding, 33.05%. We use integer arithmetic to convert these boundaries to whole votes.</p>
+        <p>Every option must allow at least one count. The sum of all floors must be at most the total, and the sum of all ceilings at least the total. These checks suffice because every intermediate integer is allowed. We tighten each interval by reserving enough votes for all other options.</p>
+      </details>
+      <details>
+        <summary>When can a lower percentage win?</summary>
+        <p>With equal precision a strictly smaller printed share cannot outrank a larger one. Coarser figures can overlap finer ones. We give a potential leader its highest feasible tally, then check whether the rest of the votes fit under it. If a leader is possible, moving votes to it from rivals above their minimum cannot hurt its lead.</p>
+      </details>
+      <details>
+        <summary>Input rules and limits</summary>
+        <p>Use 2 to 40 shares, each from 0 to 100 with up to six decimal places and an optional % sign. Separate them with spaces, tabs or line breaks. Use at most 1,024 characters. Totals are positive whole numbers with up to 30 digits. Use plain digits with no commas or leading zeros.</p>
+        <p>In range mode the search is exact inside the chosen interval. It makes no claim about totals outside that interval. A compatible tally establishes mathematical possibility only. It cannot verify the source, voters or outcome of a real poll.</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer class="wrap">Ballot Bounds <span>Local computation · No data uploads</span></footer>
+</body>
+</html>
