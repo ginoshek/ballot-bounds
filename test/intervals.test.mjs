@@ -19,3 +19,31 @@ test('tiny ranges may have holes', () => {
   assert.deepEqual(search('97','103','50 50'), ['98','100','101','102','103']);
   assert.deepEqual(search('199999999','200000001','0.000001 100.000000'),['200000000']);
 });
+
+test('one vote separates three 30-digit totals that would collapse to one Number', () => {
+  const n = 2n * 10n ** 29n;
+  const [before, exact, after] = [n - 1n, n, n + 1n].map(String);
+  const lower = '50.000001 50.000000';
+  const upper = '50.000000 49.999999';
+
+  // Both lower edges add to 100%. Each must be hit exactly.
+  assert.deepEqual(search(before, after, lower), [exact]);
+  const tally = solve(exact, lower);
+  assert.equal(tally.status, 'unique');
+  const halfStep = 10n ** 21n;
+  assert.deepEqual(tally.examples, [[String(n/2n + halfStep), String(n/2n - halfStep)]]);
+  for (const total of [before, after]) {
+    assert.deepEqual(solve(total, lower).failure, {
+      kind: 'excess', limit: String(BigInt(total) + 1n)
+    });
+  }
+
+  // The same two edges are excluded when approached from below.
+  assert.deepEqual(search(before, after, upper), []);
+  for (const total of [before, exact, after]) {
+    const missing = total === exact ? 2n : 1n;
+    assert.deepEqual(solve(total, upper).failure, {
+      kind: 'shortfall', limit: String(BigInt(total) - missing)
+    });
+  }
+});

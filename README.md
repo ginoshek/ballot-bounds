@@ -73,7 +73,16 @@ For k options the feasibility check takes O(k) arithmetic operations. Winner exa
 | 1,000 votes, 41% 37% 23% | Multiple solutions. Changing 41 to 41.0 forces a unique tally. |
 | 3 votes, 50% 50% | Neither one nor two votes displays as 50%. |
 | 40 votes, forty shares of 3% | One vote each, a forty-way tie. |
+| 203 votes, 33% 33% 33% | Each option can have 67 or 68 votes. With a sole winner, the three counts could sum to at most 68 + 67 + 67 = 202. Two must share first place. |
 | 200,000,000 votes, 0.000001% 100.000000% | One vote and 199,999,999 votes. Both sit on rounding boundaries. |
+
+**Can one vote matter in a 30-digit total?** Set N = 2 × 10²⁹. Try the three totals N − 1, N and N + 1. All three would be identical as JavaScript `Number` values.
+
+```sh
+node poll.mjs 199999999999999999999999999999 200000000000000000000000000001 "50.000001 50.000000"
+```
+
+Only N fits. The lower edges, 50.0000005% and 49.9999995%, add to exactly 100%, so both shares must land on those edges. Only N makes both counts whole. If you change the input to `50.000000 49.999999`, the same two edges become strict upper bounds. Neither share may reach its edge. Even at N the largest counts fall two votes short in total.
 
 The forward checker enumerates actual vote allocations, rounds each by quotient and remainder and groups allocations by headline. It checks interval endpoints, distinct examples, ties and outright winners. A second grid tests adjacent attainable and impossible headlines. Separate tests exercise very large input, malformed numbers, Unicode confusables, mixed precision, leading and trailing zeros, duplicates, range limits, and command errors.
 

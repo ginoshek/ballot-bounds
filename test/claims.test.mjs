@@ -41,3 +41,17 @@ test('identical percentages stay separate and need not imply a tie', () => {
   assert.equal(q.status,'unique');
   assert.ok(q.leaders.every(v=>v.votes && !v.solo));
 });
+
+test('several tallies are possible but all require a tie for first', () => {
+  const poll = solve('203', '33 33 33');
+  assert.equal(poll.status, 'multiple');
+  assert.deepEqual(poll.min, ['67','67','67']);
+  assert.deepEqual(poll.max, ['68','68','68']);
+  // A sole winner would leave at most 68 + 67 + 67 = 202 votes.
+  assert.equal(poll.leaders.length, 3);
+  for (const [i, leader] of poll.leaders.entries()) {
+    assert.equal(leader.solo, false);
+    assert.equal(leader.votes[i], '68');
+    assert.deepEqual(leader.votes.toSorted(), ['67','68','68']);
+  }
+});
